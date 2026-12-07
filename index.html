@@ -833,7 +833,7 @@
       border: 1px solid var(--border-strong);
       border-radius: 18px;
       width: 100%;
-      max-width: 720px;
+      max-width: 760px;
       max-height: 88vh;
       overflow-y: auto;
       box-shadow: var(--shadow);
@@ -856,7 +856,7 @@
       padding: 20px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 18px;
     }
 
     .details-top {
@@ -881,6 +881,24 @@
       font-size: 0.82rem;
       color: var(--muted);
       margin: 6px 0 10px;
+    }
+
+    .trailer-box {
+      position: relative;
+      width: 100%;
+      padding-top: 56.25%;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #000;
+      border: 1px solid var(--border);
+    }
+
+    .trailer-box iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
     }
 
     .cast-grid {
@@ -917,6 +935,43 @@
       font-size: 0.72rem;
       color: var(--muted);
       margin-top: 2px;
+    }
+
+    .similar-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+      gap: 10px;
+    }
+
+    .similar-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .similar-item:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+    }
+
+    .similar-poster {
+      width: 100%;
+      aspect-ratio: 2 / 3;
+      object-fit: cover;
+      display: block;
+      background: var(--surface-3);
+    }
+
+    .similar-title {
+      padding: 7px 8px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .field-input {
@@ -1027,7 +1082,7 @@
     <!-- Demo mode banner -->
     <div class="banner banner-info" id="statusBanner">
       <span>
-        Running in <strong>Demo Mode</strong> with sample titles. Click <strong>TMDB Key</strong> in the top bar to unlock the full catalog, genres, and cast details.
+        Running in <strong>Demo Mode</strong> with sample titles. Click <strong>TMDB Key</strong> in the top bar to unlock the full catalog, genres, trailers, and cast details.
       </span>
       <button type="button" class="btn btn-primary" onclick="openKeyModal()">Add Key</button>
     </div>
@@ -1112,7 +1167,7 @@
         <p class="hero-overview" id="heroOverview"></p>
         <div class="hero-actions">
           <button type="button" class="btn btn-primary" id="heroPlayBtn">▶ Watch Now</button>
-          <button type="button" class="btn" id="heroDetailsBtn">Details &amp; Cast</button>
+          <button type="button" class="btn" id="heroDetailsBtn">Details &amp; Trailer</button>
           <button type="button" class="btn btn-ghost" id="heroWatchlistBtn">+ Watchlist</button>
         </div>
       </div>
@@ -1187,7 +1242,7 @@
     </div>
   </div>
 
-  <!-- Cast & Details Modal -->
+  <!-- Cast, Trailer & Details Modal -->
   <div class="modal-backdrop" id="detailsModal" onclick="if(event.target === this) closeDetailsModal()">
     <div class="modal-card">
       <div class="modal-header">
@@ -1277,10 +1332,20 @@
       }
     ];
 
+    function sanitizeWatchlist(list) {
+      if (!Array.isArray(list)) return [];
+      return list.filter(
+        (item) =>
+          item &&
+          (typeof item.id === "number" || typeof item.id === "string") &&
+          (typeof item.title === "string" || typeof item.name === "string")
+      );
+    }
+
     let state = {
       apiKey: localStorage.getItem("tmdb_api_key") || "",
-      view: "movie", // "movie" | "tv" | "watchlist"
-      sort: "popular", // "popular" | "top_rated" | "now_playing"
+      view: "movie",
+      sort: "popular",
       query: "",
       selectedGenre: null,
       genres: [],
@@ -1292,7 +1357,7 @@
       episode: 1,
       seasonsCache: [],
       server: localStorage.getItem("preferred_server") || "vidfast",
-      watchlist: JSON.parse(localStorage.getItem("streampulse_watchlist") || "[]"),
+      watchlist: sanitizeWatchlist(JSON.parse(localStorage.getItem("streampulse_watchlist") || "[]")),
       history: JSON.parse(localStorage.getItem("streampulse_history") || "[]")
     };
 
@@ -1355,7 +1420,6 @@
         : `https://vidfast.vc/movie/${item.id}`;
     }
 
-    /* Key Modal */
     function openKeyModal() {
       els.tmdbKeyInput.value = state.apiKey;
       els.keyModal.classList.add("open");
@@ -1392,7 +1456,6 @@
       els.keyBtnLabel.textContent = hasKey ? "TMDB Connected" : "TMDB Key";
     }
 
-    /* Watch History / Continue Watching */
     function recordHistory(item, season = 1, episode = 1) {
       if (!item) return;
       const type = item.media_type || "movie";
@@ -1478,7 +1541,6 @@
       });
     }
 
-    /* Watchlist */
     function isInWatchlist(item) {
       if (!item) return false;
       const type = item.media_type || "movie";
@@ -1533,8 +1595,8 @@
       if (!file) return;
       try {
         const text = await file.text();
-        const parsed = JSON.parse(text);
-        if (Array.isArray(parsed)) {
+        const parsed = sanitizeWatchlist(JSON.parse(text));
+        if (parsed.length) {
           state.watchlist = parsed;
           localStorage.setItem("streampulse_watchlist", JSON.stringify(state.watchlist));
           updateWatchlistUI();
@@ -1544,7 +1606,15 @@
       e.target.value = "";
     });
 
-    /* Details & Cast Modal */
+    function pickYouTubeTrailerKey(videos = []) {
+      const ytVideos = videos.filter((v) => v.site === "YouTube" && v.key);
+      const officialTrailer = ytVideos.find((v) => v.type === "Trailer" && v.official);
+      if (officialTrailer) return officialTrailer.key;
+      const anyTrailer = ytVideos.find((v) => v.type === "Trailer");
+      if (anyTrailer) return anyTrailer.key;
+      return ytVideos[0]?.key || null;
+    }
+
     async function openDetailsModal(item) {
       const type = item.media_type || (state.view === "tv" ? "tv" : "movie");
       const title = item.title || item.name || "Details";
@@ -1567,7 +1637,7 @@
               <span>${type === "tv" ? "TV Series" : "Movie"}</span>
             </div>
             <p style="font-size: 0.9rem; color: #cbd5e1;">${escapeHtml(item.overview || "No overview available.")}</p>
-            <div style="display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap;">
+            <div style="display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap;" id="modalActionRow">
               <button type="button" class="btn btn-primary" id="modalPlayBtn">▶ Play Now</button>
               <button type="button" class="btn" id="modalSaveBtn">
                 ${isInWatchlist({ ...item, media_type: type }) ? "★ Saved" : "+ Watchlist"}
@@ -1575,7 +1645,9 @@
             </div>
           </div>
         </div>
+        <div id="modalTrailerContainer" style="display: none;"></div>
         <div id="modalCastContainer"></div>
+        <div id="modalSimilarContainer"></div>
       `;
 
       document.getElementById("modalPlayBtn").onclick = () => {
@@ -1594,7 +1666,7 @@
 
       try {
         const res = await fetch(
-          `${TMDB_BASE}/${type}/${item.id}?api_key=${encodeURIComponent(state.apiKey)}&append_to_response=credits`
+          `${TMDB_BASE}/${type}/${item.id}?api_key=${encodeURIComponent(state.apiKey)}&append_to_response=credits,videos,recommendations`
         );
         if (!res.ok) return;
         const full = await res.json();
@@ -1607,6 +1679,41 @@
         }
         const metaEl = document.getElementById("modalExtraMeta");
         if (metaEl) metaEl.innerHTML = extraBits.map((b) => `<span>${escapeHtml(b)}</span>`).join(" • ");
+
+        const trailerKey = pickYouTubeTrailerKey(full.videos?.results || []);
+        const actionRow = document.getElementById("modalActionRow");
+        const trailerContainer = document.getElementById("modalTrailerContainer");
+        if (trailerKey && actionRow && trailerContainer) {
+          const trailerBtn = document.createElement("button");
+          trailerBtn.type = "button";
+          trailerBtn.className = "btn";
+          trailerBtn.textContent = "🎬 Watch Trailer";
+          let showingTrailer = false;
+
+          trailerBtn.onclick = () => {
+            showingTrailer = !showingTrailer;
+            if (showingTrailer) {
+              trailerContainer.style.display = "block";
+              trailerContainer.innerHTML = `
+                <div class="trailer-box">
+                  <iframe
+                    src="https://www.youtube.com/embed/${encodeURIComponent(trailerKey)}?autoplay=1"
+                    title="${escapeHtml(title)} Trailer"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowfullscreen
+                  ></iframe>
+                </div>
+              `;
+              trailerBtn.textContent = "✕ Hide Trailer";
+            } else {
+              trailerContainer.style.display = "none";
+              trailerContainer.innerHTML = "";
+              trailerBtn.textContent = "🎬 Watch Trailer";
+            }
+          };
+
+          actionRow.appendChild(trailerBtn);
+        }
 
         const cast = (full.credits?.cast || []).slice(0, 6);
         const castContainer = document.getElementById("modalCastContainer");
@@ -1631,10 +1738,41 @@
             </div>
           `;
         }
+
+        const similar = (full.recommendations?.results || []).slice(0, 6);
+        const similarContainer = document.getElementById("modalSimilarContainer");
+        if (similar.length && similarContainer) {
+          similarContainer.innerHTML = `
+            <h4 style="font-size: 0.9rem; margin-bottom: 10px; color: var(--muted);">Recommended Titles</h4>
+            <div class="similar-grid" id="modalSimilarGrid"></div>
+          `;
+          const simGrid = document.getElementById("modalSimilarGrid");
+          similar.forEach((rec) => {
+            const recTitle = rec.title || rec.name || "Untitled";
+            const recPoster = rec.poster_path
+              ? `${IMG_BASE}${rec.poster_path}`
+              : "https://via.placeholder.com/200x300/1e2638/8f9bb3?text=No+Art";
+            const card = document.createElement("div");
+            card.className = "similar-item";
+            card.innerHTML = `
+              <img class="similar-poster" src="${recPoster}" alt="${escapeHtml(recTitle)}" loading="lazy" />
+              <div class="similar-title">${escapeHtml(recTitle)}</div>
+            `;
+            card.onclick = () => {
+              openDetailsModal({ ...rec, media_type: rec.media_type || type });
+            };
+            simGrid.appendChild(card);
+          });
+        }
       } catch (_) {}
     }
 
     function closeDetailsModal() {
+      const trailerContainer = document.getElementById("modalTrailerContainer");
+      if (trailerContainer) {
+        trailerContainer.style.display = "none";
+        trailerContainer.innerHTML = "";
+      }
       els.detailsModal.classList.remove("open");
     }
 
