@@ -87,24 +87,24 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       font-weight: 800;
-      font-size: 1.15rem;
+      font-size: 1.25rem;
       letter-spacing: -0.03em;
       cursor: pointer;
       user-select: none;
+      transition: opacity 0.2s;
     }
 
-    .brand-icon {
-      width: 28px;
-      height: 28px;
-      border-radius: 9px;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      display: grid;
-      place-items: center;
-      font-size: 0.8rem;
-      color: #fff;
-      box-shadow: 0 0 18px rgba(99, 102, 241, 0.5);
+    .brand:hover {
+      opacity: 0.9;
+    }
+
+    .brand-logo {
+      height: 32px;
+      width: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 0 8px rgba(34, 211, 238, 0.4));
     }
 
     .nav-tabs {
@@ -1139,7 +1139,7 @@
     <div class="header-inner">
       <div class="header-left">
         <div class="brand" onclick="switchView('movie')">
-          <span class="brand-icon">▶</span>
+          <img class="brand-logo" src="https://images.gemini.googleusercontent.com/untrusted/image_3.png" alt="StreamPulse Icon" />
           <span>StreamPulse</span>
         </div>
 
@@ -1861,8 +1861,8 @@
       updateKeyIndicator();
       updateServerButtons();
       updateWatchlistUI();
-      renderContinueWatching();
       syncSettingsInputs();
+      renderContinueWatching();
       refreshDebugSnapshot();
       els.debugFeedback.className = "feedback-text ok";
       els.debugFeedback.textContent = "Cleared StreamPulse localStorage keys.";
