@@ -4,6 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>StreamPulse — Cinematic TMDB Streaming Hub</title>
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2322d3ee'/%3E%3Cstop offset='100%25' stop-color='%236366f1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%2307090e'/%3E%3Cpath d='M43 18c-3-4-9-5-15-2l-9 5c-5 3-7 9-4 14 2 3 5 5 8 6v-7c-1-1-2-2-2-3 0-2 1-4 3-5l9-5c2-1 5-1 6 1 1 2 1 4-1 5l-2 1 4 6 2-1c5-3 6-10 1-15z' fill='url(%23g)'/%3E%3Cpath d='M21 46c3 4 9 5 15 2l9-5c5-3 7-9 4-14-2-3-5-5-8-6v7c1 1 2 2 2 3 0 2-1 4-3 5l-9 5c-2 1-5 1-6-1-1-2-1-4 1-5l2-1-4-6-2 1c-5 3-6 10-1 15z' fill='url(%23g)'/%3E%3Cpath d='M27 22l16 10-16 10V22z' fill='url(%23g)' stroke='%23fbbf24' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E"
+  />
   <style>
     :root {
       --bg: #07090e;
@@ -87,7 +92,7 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       font-weight: 800;
       font-size: 1.25rem;
       letter-spacing: -0.03em;
@@ -101,10 +106,17 @@
     }
 
     .brand-logo {
-      height: 32px;
-      width: auto;
-      object-fit: contain;
-      filter: drop-shadow(0 0 8px rgba(34, 211, 238, 0.4));
+      height: 34px;
+      width: 34px;
+      flex-shrink: 0;
+      display: block;
+      filter: drop-shadow(0 0 10px rgba(34, 211, 238, 0.45));
+    }
+
+    .brand-text-accent {
+      background: linear-gradient(135deg, #22d3ee 0%, #6366f1 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
 
     .nav-tabs {
@@ -1139,8 +1151,45 @@
     <div class="header-inner">
       <div class="header-left">
         <div class="brand" onclick="switchView('movie')">
-          <img class="brand-logo" src="https://images.gemini.googleusercontent.com/untrusted/image_3.png" alt="StreamPulse Icon" />
-          <span>StreamPulse</span>
+          <svg
+            class="brand-logo"
+            viewBox="0 0 64 64"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+          >
+            <defs>
+              <linearGradient id="spRibbonGrad" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#22d3ee" />
+                <stop offset="55%" stop-color="#38bdf8" />
+                <stop offset="100%" stop-color="#6366f1" />
+              </linearGradient>
+              <linearGradient id="spPlayGrad" x1="25" y1="20" x2="45" y2="34" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#67e8f9" />
+                <stop offset="65%" stop-color="#3b82f6" />
+                <stop offset="100%" stop-color="#fde68a" />
+              </linearGradient>
+            </defs>
+            <!-- Top Ribbon Loop -->
+            <path
+              d="M44.5 16.5C41.2 12.1 34.8 10.9 28.6 14.3L18.4 19.9C13.1 22.8 11.1 29.4 14.1 34.7C16.1 38.2 19.7 40.3 23.4 40.8V33.6C21.8 33.1 20.5 32.1 19.9 30.8C18.6 28.4 19.5 25.4 22.1 24L31.4 18.9C33.9 17.5 36.8 18.2 38.1 20.3C39.2 22.1 38.7 24.5 36.9 25.7L34.7 27.1L38.7 33.1L41.4 31.4C46.8 27.9 48.2 21.4 44.5 16.5Z"
+              fill="url(#spRibbonGrad)"
+            />
+            <!-- Bottom Ribbon Loop -->
+            <path
+              d="M19.5 47.5C22.8 51.9 29.2 53.1 35.4 49.7L45.6 44.1C50.9 41.2 52.9 34.6 49.9 29.3C47.9 25.8 44.3 23.7 40.6 23.2V30.4C42.2 30.9 43.5 31.9 44.1 33.2C45.4 35.6 44.5 38.6 41.9 40L32.6 45.1C30.1 46.5 27.2 45.8 25.9 43.7C24.8 41.9 25.3 39.5 27.1 38.3L29.3 36.9L25.3 30.9L22.6 32.6C17.2 36.1 15.8 42.6 19.5 47.5Z"
+              fill="url(#spRibbonGrad)"
+            />
+            <!-- Center Play Triangle -->
+            <path
+              d="M26.5 22.2C26.5 21.1 27.7 20.4 28.7 21L43.4 30.8C44.2 31.4 44.2 32.6 43.4 33.2L28.7 43C27.7 43.6 26.5 42.9 26.5 41.8V22.2Z"
+              fill="url(#spPlayGrad)"
+              stroke="#fde68a"
+              stroke-opacity="0.7"
+              stroke-width="1.2"
+            />
+          </svg>
+          <span>Stream<span class="brand-text-accent">Pulse</span></span>
         </div>
 
         <nav class="nav-tabs" aria-label="Primary Navigation">
@@ -1441,8 +1490,8 @@
   </div>
 
   <script>
-    const APP_VERSION = "1.2.0";
-    const APP_BUILD = "2026.12.07-vercel";
+    const APP_VERSION = "1.2.1";
+    const APP_BUILD = "2026.12.07-svg";
     const TMDB_BASE = "https://api.themoviedb.org/3";
     const IMG_BASE = "https://image.tmdb.org/t/p/w500";
     const BACKDROP_BASE = "https://image.tmdb.org/t/p/w1280";
@@ -1533,7 +1582,7 @@
 
     let state = {
       apiKey: localStorage.getItem("tmdb_api_key") || "",
-      view: "movie", // "movie" | "tv" | "watchlist" | "settings"
+      view: "movie",
       sort: "popular",
       query: "",
       selectedGenre: null,
