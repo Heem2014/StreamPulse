@@ -19,6 +19,7 @@
       --accent-2: #22d3ee;
       --gold: #fbbf24;
       --danger: #f43f5e;
+      --success: #34d399;
       --radius: 16px;
       --shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
     }
@@ -186,7 +187,7 @@
     }
 
     .key-status-dot.connected {
-      background: #34d399;
+      background: var(--success);
     }
 
     /* Buttons */
@@ -226,6 +227,16 @@
       background: var(--accent-hover);
     }
 
+    .btn-danger {
+      background: rgba(244, 63, 94, 0.14);
+      border-color: rgba(244, 63, 94, 0.35);
+      color: #fecdd3;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: rgba(244, 63, 94, 0.24);
+    }
+
     .btn-ghost {
       background: transparent;
       border-color: var(--border);
@@ -263,7 +274,8 @@
       color: #fecdd3;
     }
 
-    .banner code {
+    .banner code,
+    .debug-box code {
       background: rgba(0, 0, 0, 0.35);
       padding: 2px 6px;
       border-radius: 6px;
@@ -380,7 +392,7 @@
       width: 6px;
       height: 6px;
       border-radius: 50%;
-      background: #34d399;
+      background: var(--success);
     }
 
     .iframe-wrap {
@@ -778,6 +790,97 @@
       margin-top: auto;
     }
 
+    /* Settings & Version Debug View */
+    .settings-view {
+      display: none;
+    }
+
+    .settings-view.active {
+      display: block;
+    }
+
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 20px;
+    }
+
+    .panel-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel-card h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .panel-desc {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .feedback-text {
+      font-size: 0.82rem;
+      color: var(--muted);
+      min-height: 1.2em;
+    }
+
+    .feedback-text.ok {
+      color: var(--success);
+    }
+
+    .feedback-text.err {
+      color: #fda4af;
+    }
+
+    .kv-list {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 8px 14px;
+      font-size: 0.82rem;
+    }
+
+    .kv-label {
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .kv-val {
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      word-break: break-all;
+    }
+
+    .debug-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.76rem;
+      color: #cbd5e1;
+      max-height: 240px;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
     /* Loading Skeletons */
     .skeleton-card {
       background: var(--surface);
@@ -1050,6 +1153,9 @@
           <button type="button" class="nav-tab" id="tabWatchlist" onclick="switchView('watchlist')">
             Watchlist <span class="badge-count" id="watchlistCount">0</span>
           </button>
+          <button type="button" class="nav-tab" id="tabSettings" onclick="switchView('settings')">
+            Settings &amp; Debug
+          </button>
         </nav>
       </div>
 
@@ -1082,9 +1188,9 @@
     <!-- Demo mode banner -->
     <div class="banner banner-info" id="statusBanner">
       <span>
-        Running in <strong>Demo Mode</strong> with sample titles. Click <strong>TMDB Key</strong> in the top bar to unlock the full catalog, genres, trailers, and cast details.
+        Running in <strong>Demo Mode</strong> with sample titles. Click <strong>TMDB Key</strong> or open <strong>Settings &amp; Debug</strong> to unlock the full catalog, genres, trailers, and cast details.
       </span>
-      <button type="button" class="btn btn-primary" onclick="openKeyModal()">Add Key</button>
+      <button type="button" class="btn btn-primary" onclick="switchView('settings')">Open Settings</button>
     </div>
 
     <!-- Video Player -->
@@ -1158,63 +1264,144 @@
       </div>
     </section>
 
-    <!-- Hero Spotlight -->
-    <section class="hero" id="heroSection" aria-label="Featured Title">
-      <div class="hero-content">
-        <span class="hero-kicker" id="heroKicker">Featured Spotlight</span>
-        <h1 class="hero-title" id="heroTitle">Dune: Part Two</h1>
-        <div class="hero-meta" id="heroMeta"></div>
-        <p class="hero-overview" id="heroOverview"></p>
-        <div class="hero-actions">
-          <button type="button" class="btn btn-primary" id="heroPlayBtn">▶ Watch Now</button>
-          <button type="button" class="btn" id="heroDetailsBtn">Details &amp; Trailer</button>
-          <button type="button" class="btn btn-ghost" id="heroWatchlistBtn">+ Watchlist</button>
+    <!-- Catalog / Watchlist View Wrapper -->
+    <div id="browseView">
+      <!-- Hero Spotlight -->
+      <section class="hero" id="heroSection" aria-label="Featured Title">
+        <div class="hero-content">
+          <span class="hero-kicker" id="heroKicker">Featured Spotlight</span>
+          <h1 class="hero-title" id="heroTitle">Dune: Part Two</h1>
+          <div class="hero-meta" id="heroMeta"></div>
+          <p class="hero-overview" id="heroOverview"></p>
+          <div class="hero-actions">
+            <button type="button" class="btn btn-primary" id="heroPlayBtn">▶ Watch Now</button>
+            <button type="button" class="btn" id="heroDetailsBtn">Details &amp; Trailer</button>
+            <button type="button" class="btn btn-ghost" id="heroWatchlistBtn">+ Watchlist</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Continue Watching Shelf -->
+      <section class="shelf-section" id="continueSection" style="display: none;">
+        <div class="section-header">
+          <h2>Continue Watching</h2>
+          <button type="button" class="btn btn-ghost" onclick="clearHistory()">Clear History</button>
+        </div>
+        <div class="shelf-row" id="continueRow"></div>
+      </section>
+
+      <!-- Genre Filter Chips -->
+      <div class="genre-bar" id="genreBar" role="tablist" aria-label="Genres"></div>
+
+      <!-- Section Header + Sort / Watchlist Backup Tools -->
+      <div class="section-header">
+        <h2 id="sectionHeading">Popular Movies</h2>
+
+        <div class="section-tools" id="catalogTools">
+          <select id="sortSelect" class="clean-select" aria-label="Sort Catalog">
+            <option value="popular">Popular</option>
+            <option value="top_rated">Top Rated</option>
+            <option value="now_playing">Now Playing / On Air</option>
+          </select>
+        </div>
+
+        <div class="section-tools" id="watchlistTools" style="display: none;">
+          <button type="button" class="btn" onclick="exportWatchlist()">Export JSON</button>
+          <button type="button" class="btn" onclick="document.getElementById('importFileInput').click()">
+            Import JSON
+          </button>
+          <input type="file" id="importFileInput" accept="application/json" style="display: none;" />
+        </div>
+      </div>
+
+      <!-- Catalog Grid -->
+      <div class="catalog-grid" id="catalogGrid"></div>
+
+      <!-- Pagination -->
+      <div class="pagination" id="pagination">
+        <button class="btn" id="prevPageBtn" type="button">← Previous</button>
+        <span class="page-indicator" id="pageIndicator">Page 1</span>
+        <button class="btn" id="nextPageBtn" type="button">Next →</button>
+      </div>
+    </div>
+
+    <!-- Settings & Version Debug View -->
+    <section class="settings-view" id="settingsView" aria-label="Settings and Version Debug">
+      <div class="section-header">
+        <h2>Settings &amp; Version Debug</h2>
+        <button type="button" class="btn" onclick="switchView('movie')">← Back to Catalog</button>
+      </div>
+
+      <div class="settings-grid">
+        <!-- API Key & Playback Settings -->
+        <div class="panel-card">
+          <h3>
+            <span>TMDB API Key &amp; Preferences</span>
+            <span style="font-size: 0.78rem; color: var(--muted);" id="settingsKeyBadge">Not Set</span>
+          </h3>
+          <p class="panel-desc">
+            Your TMDB v3 API key and preferences stay in this browser's <code>localStorage</code>.
+          </p>
+
+          <label for="settingsKeyInput" style="font-size: 0.82rem; font-weight: 600;">TMDB v3 API Key</label>
+          <div class="input-row">
+            <input
+              type="password"
+              id="settingsKeyInput"
+              class="field-input"
+              placeholder="Paste your TMDB API key..."
+            />
+            <button type="button" class="btn btn-ghost" id="toggleKeyVisibilityBtn" onclick="toggleSettingsKeyVisibility()">
+              Show
+            </button>
+          </div>
+
+          <label for="settingsServerSelect" style="font-size: 0.82rem; font-weight: 600;">Default Streaming Server</label>
+          <select id="settingsServerSelect" class="clean-select" style="max-width: 100%;" onchange="applySettingsServer(this.value)">
+            <option value="vidfast">VidFast (vidfast.vc)</option>
+            <option value="vixsrc">VixSrc (vixsrc.to)</option>
+          </select>
+
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px;">
+            <button type="button" class="btn btn-primary" onclick="saveSettingsKey()">Save Key</button>
+            <button type="button" class="btn" onclick="testTmdbConnection()">Test TMDB API</button>
+            <button type="button" class="btn btn-danger" onclick="clearSettingsKey()">Remove Key</button>
+          </div>
+
+          <div class="feedback-text" id="settingsFeedback"></div>
+        </div>
+
+        <!-- Version & Runtime Info -->
+        <div class="panel-card">
+          <h3>
+            <span>Version &amp; Environment</span>
+            <code id="appVersionPill"></code>
+          </h3>
+          <p class="panel-desc">
+            Build metadata, browser environment, and storage footprint for troubleshooting.
+          </p>
+
+          <div class="kv-list" id="envInfoList"></div>
+
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto;">
+            <button type="button" class="btn" onclick="refreshDebugSnapshot()">Refresh Debug</button>
+            <button type="button" class="btn" onclick="copyDebugBundle()">Copy Debug JSON</button>
+            <button type="button" class="btn btn-danger" onclick="resetAllAppStorage()">Reset Local Data</button>
+          </div>
+
+          <div class="feedback-text" id="debugFeedback"></div>
+        </div>
+
+        <!-- Live Debug State Inspector -->
+        <div class="panel-card" style="grid-column: 1 / -1;">
+          <h3>
+            <span>Debug State Snapshot</span>
+            <span style="font-size: 0.76rem; color: var(--muted);">API key is masked in output</span>
+          </h3>
+          <div class="debug-box" id="debugSnapshotBox"></div>
         </div>
       </div>
     </section>
-
-    <!-- Continue Watching Shelf -->
-    <section class="shelf-section" id="continueSection" style="display: none;">
-      <div class="section-header">
-        <h2>Continue Watching</h2>
-        <button type="button" class="btn btn-ghost" onclick="clearHistory()">Clear History</button>
-      </div>
-      <div class="shelf-row" id="continueRow"></div>
-    </section>
-
-    <!-- Genre Filter Chips -->
-    <div class="genre-bar" id="genreBar" role="tablist" aria-label="Genres"></div>
-
-    <!-- Section Header + Sort / Watchlist Backup Tools -->
-    <div class="section-header">
-      <h2 id="sectionHeading">Popular Movies</h2>
-
-      <div class="section-tools" id="catalogTools">
-        <select id="sortSelect" class="clean-select" aria-label="Sort Catalog">
-          <option value="popular">Popular</option>
-          <option value="top_rated">Top Rated</option>
-          <option value="now_playing">Now Playing / On Air</option>
-        </select>
-      </div>
-
-      <div class="section-tools" id="watchlistTools" style="display: none;">
-        <button type="button" class="btn" onclick="exportWatchlist()">Export JSON</button>
-        <button type="button" class="btn" onclick="document.getElementById('importFileInput').click()">
-          Import JSON
-        </button>
-        <input type="file" id="importFileInput" accept="application/json" style="display: none;" />
-      </div>
-    </div>
-
-    <!-- Catalog Grid -->
-    <div class="catalog-grid" id="catalogGrid"></div>
-
-    <!-- Pagination -->
-    <div class="pagination" id="pagination">
-      <button class="btn" id="prevPageBtn" type="button">← Previous</button>
-      <span class="page-indicator" id="pageIndicator">Page 1</span>
-      <button class="btn" id="nextPageBtn" type="button">Next →</button>
-    </div>
   </main>
 
   <!-- TMDB API Key Modal -->
@@ -1254,6 +1441,8 @@
   </div>
 
   <script>
+    const APP_VERSION = "1.2.0";
+    const APP_BUILD = "2026.12.07-vercel";
     const TMDB_BASE = "https://api.themoviedb.org/3";
     const IMG_BASE = "https://image.tmdb.org/t/p/w500";
     const BACKDROP_BASE = "https://image.tmdb.org/t/p/w1280";
@@ -1344,7 +1533,7 @@
 
     let state = {
       apiKey: localStorage.getItem("tmdb_api_key") || "",
-      view: "movie",
+      view: "movie", // "movie" | "tv" | "watchlist" | "settings"
       sort: "popular",
       query: "",
       selectedGenre: null,
@@ -1358,7 +1547,8 @@
       seasonsCache: [],
       server: localStorage.getItem("preferred_server") || "vidfast",
       watchlist: sanitizeWatchlist(JSON.parse(localStorage.getItem("streampulse_watchlist") || "[]")),
-      history: JSON.parse(localStorage.getItem("streampulse_history") || "[]")
+      history: JSON.parse(localStorage.getItem("streampulse_history") || "[]"),
+      lastError: null
     };
 
     const els = {
@@ -1374,8 +1564,11 @@
       tabMovie: document.getElementById("tabMovie"),
       tabTv: document.getElementById("tabTv"),
       tabWatchlist: document.getElementById("tabWatchlist"),
+      tabSettings: document.getElementById("tabSettings"),
       watchlistCount: document.getElementById("watchlistCount"),
       searchInput: document.getElementById("searchInput"),
+      browseView: document.getElementById("browseView"),
+      settingsView: document.getElementById("settingsView"),
       heroSection: document.getElementById("heroSection"),
       heroKicker: document.getElementById("heroKicker"),
       heroTitle: document.getElementById("heroTitle"),
@@ -1405,8 +1598,36 @@
       playerWatchlistBtn: document.getElementById("playerWatchlistBtn"),
       tvSelectors: document.getElementById("tvSelectors"),
       seasonSelect: document.getElementById("seasonSelect"),
-      episodeSelect: document.getElementById("episodeSelect")
+      episodeSelect: document.getElementById("episodeSelect"),
+      settingsKeyInput: document.getElementById("settingsKeyInput"),
+      settingsKeyBadge: document.getElementById("settingsKeyBadge"),
+      settingsServerSelect: document.getElementById("settingsServerSelect"),
+      settingsFeedback: document.getElementById("settingsFeedback"),
+      appVersionPill: document.getElementById("appVersionPill"),
+      envInfoList: document.getElementById("envInfoList"),
+      debugFeedback: document.getElementById("debugFeedback"),
+      debugSnapshotBox: document.getElementById("debugSnapshotBox")
     };
+
+    window.addEventListener("error", (event) => {
+      state.lastError = {
+        message: event.message || "Unknown error",
+        source: event.filename || "inline",
+        line: event.lineno || 0,
+        at: new Date().toISOString()
+      };
+      if (state.view === "settings") refreshDebugSnapshot();
+    });
+
+    window.addEventListener("unhandledrejection", (event) => {
+      state.lastError = {
+        message: event.reason?.message || String(event.reason || "Unhandled promise rejection"),
+        source: "promise",
+        line: 0,
+        at: new Date().toISOString()
+      };
+      if (state.view === "settings") refreshDebugSnapshot();
+    });
 
     function getStreamUrl(server, item, season = 1, episode = 1) {
       const type = item.media_type || "movie";
@@ -1420,6 +1641,7 @@
         : `https://vidfast.vc/movie/${item.id}`;
     }
 
+    /* Key Modal */
     function openKeyModal() {
       els.tmdbKeyInput.value = state.apiKey;
       els.keyModal.classList.add("open");
@@ -1430,24 +1652,220 @@
       els.keyModal.classList.remove("open");
     }
 
-    async function saveApiKey() {
-      state.apiKey = els.tmdbKeyInput.value.trim();
-      localStorage.setItem("tmdb_api_key", state.apiKey);
+    async function applyApiKeyValue(newKey) {
+      state.apiKey = (newKey || "").trim();
+      if (state.apiKey) {
+        localStorage.setItem("tmdb_api_key", state.apiKey);
+      } else {
+        localStorage.removeItem("tmdb_api_key");
+      }
       updateKeyIndicator();
+      syncSettingsInputs();
+      if (state.view !== "settings") {
+        state.page = 1;
+        await loadGenres();
+        await loadCatalog();
+      }
+      refreshDebugSnapshot();
+    }
+
+    async function saveApiKey() {
+      await applyApiKeyValue(els.tmdbKeyInput.value);
       closeKeyModal();
-      state.page = 1;
-      await loadGenres();
-      await loadCatalog();
     }
 
     async function clearApiKey() {
-      state.apiKey = "";
-      localStorage.removeItem("tmdb_api_key");
       els.tmdbKeyInput.value = "";
-      updateKeyIndicator();
+      await applyApiKeyValue("");
       closeKeyModal();
-      await loadGenres();
-      await loadCatalog();
+    }
+
+    /* Settings & Debug Page */
+    function syncSettingsInputs() {
+      if (!els.settingsKeyInput) return;
+      els.settingsKeyInput.value = state.apiKey;
+      els.settingsServerSelect.value = state.server;
+      els.settingsKeyBadge.textContent = state.apiKey ? "Configured" : "Not Set";
+      els.settingsKeyBadge.style.color = state.apiKey ? "var(--success)" : "var(--muted)";
+      els.appVersionPill.textContent = `v${APP_VERSION} (${APP_BUILD})`;
+    }
+
+    function toggleSettingsKeyVisibility() {
+      const btn = document.getElementById("toggleKeyVisibilityBtn");
+      const isPassword = els.settingsKeyInput.type === "password";
+      els.settingsKeyInput.type = isPassword ? "text" : "password";
+      btn.textContent = isPassword ? "Hide" : "Show";
+    }
+
+    async function saveSettingsKey() {
+      await applyApiKeyValue(els.settingsKeyInput.value);
+      els.settingsFeedback.className = "feedback-text ok";
+      els.settingsFeedback.textContent = state.apiKey
+        ? "TMDB API key saved to localStorage."
+        : "API key cleared; running in Demo Mode.";
+    }
+
+    async function clearSettingsKey() {
+      await applyApiKeyValue("");
+      els.settingsFeedback.className = "feedback-text";
+      els.settingsFeedback.textContent = "TMDB API key removed.";
+    }
+
+    function applySettingsServer(serverName) {
+      state.server = serverName === "vixsrc" ? "vixsrc" : "vidfast";
+      localStorage.setItem("preferred_server", state.server);
+      updateServerButtons();
+      if (state.currentItem) {
+        updatePlayerMetaAndFrame();
+      }
+      els.settingsFeedback.className = "feedback-text ok";
+      els.settingsFeedback.textContent = `Default streaming server set to ${state.server === "vixsrc" ? "VixSrc" : "VidFast"}.`;
+      refreshDebugSnapshot();
+    }
+
+    async function testTmdbConnection() {
+      const keyToTest = (els.settingsKeyInput.value || state.apiKey || "").trim();
+      if (!keyToTest) {
+        els.settingsFeedback.className = "feedback-text err";
+        els.settingsFeedback.textContent = "Enter a TMDB API key first to run a connection test.";
+        return;
+      }
+
+      els.settingsFeedback.className = "feedback-text";
+      els.settingsFeedback.textContent = "Testing TMDB v3 endpoint...";
+
+      try {
+        const res = await fetch(`${TMDB_BASE}/configuration?api_key=${encodeURIComponent(keyToTest)}`);
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+        els.settingsFeedback.className = "feedback-text ok";
+        els.settingsFeedback.textContent = "Connection succeeded — TMDB v3 API key is valid.";
+      } catch (err) {
+        state.lastError = { message: err.message, source: "tmdb-test", line: 0, at: new Date().toISOString() };
+        els.settingsFeedback.className = "feedback-text err";
+        els.settingsFeedback.textContent = `TMDB test failed: ${err.message}`;
+      }
+      refreshDebugSnapshot();
+    }
+
+    function maskApiKey(key) {
+      if (!key) return null;
+      if (key.length <= 8) return "********";
+      return `${key.slice(0, 4)}...${key.slice(-4)}`;
+    }
+
+    function getLocalStorageUsage() {
+      let totalBytes = 0;
+      const keys = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        const val = localStorage.getItem(k) || "";
+        totalBytes += (k.length + val.length) * 2;
+        keys.push(k);
+      }
+      return {
+        keysCount: keys.length,
+        keys,
+        approxKb: Number((totalBytes / 1024).toFixed(2))
+      };
+    }
+
+    function buildDebugPayload() {
+      const storage = getLocalStorageUsage();
+      return {
+        app: {
+          name: "StreamPulse",
+          version: APP_VERSION,
+          build: APP_BUILD
+        },
+        environment: {
+          protocol: window.location.protocol,
+          origin: window.location.origin || "null",
+          pathname: window.location.pathname,
+          online: navigator.onLine,
+          viewport: `${window.innerWidth}x${window.innerHeight}`,
+          userAgent: navigator.userAgent
+        },
+        state: {
+          view: state.view,
+          sort: state.sort,
+          page: state.page,
+          totalPages: state.totalPages,
+          selectedGenre: state.selectedGenre,
+          hasQuery: Boolean(state.query.trim()),
+          server: state.server,
+          tmdbKeyConfigured: Boolean(state.apiKey),
+          tmdbKeyMasked: maskApiKey(state.apiKey),
+          watchlistCount: state.watchlist.length,
+          historyCount: state.history.length,
+          activePlayer: state.currentItem
+            ? {
+                id: state.currentItem.id,
+                type: state.currentItem.media_type,
+                title: state.currentItem.title || state.currentItem.name,
+                season: state.season,
+                episode: state.episode
+              }
+            : null
+        },
+        storage,
+        lastError: state.lastError,
+        generatedAt: new Date().toISOString()
+      };
+    }
+
+    function refreshDebugSnapshot() {
+      if (!els.envInfoList || !els.debugSnapshotBox) return;
+      syncSettingsInputs();
+      const payload = buildDebugPayload();
+      const storage = payload.storage;
+
+      els.envInfoList.innerHTML = `
+        <span class="kv-label">Version</span>
+        <span class="kv-val">v${escapeHtml(APP_VERSION)} (${escapeHtml(APP_BUILD)})</span>
+        <span class="kv-label">Protocol</span>
+        <span class="kv-val">${escapeHtml(payload.environment.protocol)}</span>
+        <span class="kv-label">Origin</span>
+        <span class="kv-val">${escapeHtml(payload.environment.origin)}</span>
+        <span class="kv-label">Network</span>
+        <span class="kv-val">${payload.environment.online ? "Online" : "Offline"}</span>
+        <span class="kv-label">Storage</span>
+        <span class="kv-val">${storage.keysCount} keys (~${storage.approxKb} KB)</span>
+      `;
+
+      els.debugSnapshotBox.textContent = JSON.stringify(payload, null, 2);
+    }
+
+    async function copyDebugBundle() {
+      const text = JSON.stringify(buildDebugPayload(), null, 2);
+      try {
+        await navigator.clipboard.writeText(text);
+        els.debugFeedback.className = "feedback-text ok";
+        els.debugFeedback.textContent = "Debug JSON copied to clipboard.";
+      } catch (_) {
+        els.debugFeedback.className = "feedback-text err";
+        els.debugFeedback.textContent = "Could not copy automatically; select and copy from the snapshot box.";
+      }
+    }
+
+    async function resetAllAppStorage() {
+      ["tmdb_api_key", "preferred_server", "streampulse_watchlist", "streampulse_history"].forEach((k) =>
+        localStorage.removeItem(k)
+      );
+      state.apiKey = "";
+      state.server = "vidfast";
+      state.watchlist = [];
+      state.history = [];
+      state.lastError = null;
+      updateKeyIndicator();
+      updateServerButtons();
+      updateWatchlistUI();
+      renderContinueWatching();
+      syncSettingsInputs();
+      refreshDebugSnapshot();
+      els.debugFeedback.className = "feedback-text ok";
+      els.debugFeedback.textContent = "Cleared StreamPulse localStorage keys.";
     }
 
     function updateKeyIndicator() {
@@ -1456,6 +1874,7 @@
       els.keyBtnLabel.textContent = hasKey ? "TMDB Connected" : "TMDB Key";
     }
 
+    /* Watch History / Continue Watching */
     function recordHistory(item, season = 1, episode = 1) {
       if (!item) return;
       const type = item.media_type || "movie";
@@ -1496,7 +1915,7 @@
     }
 
     function renderContinueWatching() {
-      if (!state.history.length || state.view === "watchlist") {
+      if (!state.history.length || state.view === "watchlist" || state.view === "settings") {
         els.continueSection.style.display = "none";
         return;
       }
@@ -1541,6 +1960,7 @@
       });
     }
 
+    /* Watchlist */
     function isInWatchlist(item) {
       if (!item) return false;
       const type = item.media_type || "movie";
@@ -1615,6 +2035,7 @@
       return ytVideos[0]?.key || null;
     }
 
+    /* Details, Trailer & Recommended Modal */
     async function openDetailsModal(item) {
       const type = item.media_type || (state.view === "tv" ? "tv" : "movie");
       const title = item.title || item.name || "Details";
@@ -1816,6 +2237,17 @@
       els.tabMovie.classList.toggle("active", view === "movie");
       els.tabTv.classList.toggle("active", view === "tv");
       els.tabWatchlist.classList.toggle("active", view === "watchlist");
+      els.tabSettings.classList.toggle("active", view === "settings");
+
+      if (view === "settings") {
+        els.browseView.style.display = "none";
+        els.settingsView.classList.add("active");
+        refreshDebugSnapshot();
+        return;
+      }
+
+      els.settingsView.classList.remove("active");
+      els.browseView.style.display = "block";
 
       if (view === "watchlist") {
         els.genreBar.style.display = "none";
@@ -1837,7 +2269,7 @@
     }
 
     async function loadGenres() {
-      if (!state.apiKey || state.view === "watchlist") {
+      if (!state.apiKey || state.view === "watchlist" || state.view === "settings") {
         els.genreBar.innerHTML = "";
         return;
       }
@@ -2055,6 +2487,7 @@
       state.server = serverName;
       localStorage.setItem("preferred_server", serverName);
       updateServerButtons();
+      syncSettingsInputs();
       updatePlayerMetaAndFrame();
     }
 
@@ -2146,7 +2579,7 @@
     }
 
     function escapeHtml(str = "") {
-      return str
+      return String(str)
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
@@ -2154,6 +2587,7 @@
     }
 
     async function loadCatalog() {
+      if (state.view === "settings") return;
       const isTv = state.view === "tv";
       const samples = isTv ? SAMPLE_TV : SAMPLE_MOVIES;
 
@@ -2218,6 +2652,7 @@
         els.prevPageBtn.disabled = state.page <= 1;
         els.nextPageBtn.disabled = state.page >= state.totalPages;
       } catch (err) {
+        state.lastError = { message: err.message, source: "catalog", line: 0, at: new Date().toISOString() };
         els.statusBanner.style.display = "flex";
         els.statusBanner.innerHTML = `<span>Could not load TMDB catalog: ${escapeHtml(err.message)}.</span>`;
         renderCatalog(samples);
@@ -2252,7 +2687,7 @@
         state.selectedGenre = null;
         renderGenres();
         state.page = 1;
-        if (state.view === "watchlist") {
+        if (state.view === "watchlist" || state.view === "settings") {
           switchView("movie");
         } else {
           loadCatalog();
@@ -2309,6 +2744,7 @@
     updateKeyIndicator();
     updateServerButtons();
     updateWatchlistUI();
+    syncSettingsInputs();
     renderContinueWatching();
     loadGenres().then(loadCatalog);
   </script>
