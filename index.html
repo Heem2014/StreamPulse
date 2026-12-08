@@ -172,7 +172,7 @@
       border: 1px solid var(--border);
       border-radius: 11px;
       padding: 0 12px;
-      width: 240px;
+      width: 260px;
       transition: border-color 0.2s, box-shadow 0.2s;
     }
 
@@ -189,17 +189,6 @@
       font-size: 0.86rem;
       outline: none;
       width: 100%;
-    }
-
-    .key-status-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--gold);
-    }
-
-    .key-status-dot.connected {
-      background: var(--success);
     }
 
     /* Buttons */
@@ -349,6 +338,25 @@
       display: inline-flex;
     }
 
+    .server-select-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg);
+      padding: 3px 8px 3px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+    }
+
+    .server-select-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
     select.clean-select {
       background: var(--bg);
       color: var(--text);
@@ -362,42 +370,15 @@
       max-width: 195px;
     }
 
+    .server-select-wrap select.clean-select {
+      border: none;
+      padding: 4px 6px;
+      background: transparent;
+      max-width: 165px;
+    }
+
     select.clean-select:focus {
       border-color: var(--accent);
-    }
-
-    .server-switcher {
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
-      background: var(--bg);
-      padding: 3px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-    }
-
-    .server-btn {
-      background: transparent;
-      color: var(--muted);
-      border: none;
-      padding: 6px 12px;
-      border-radius: 7px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.16s;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .server-btn:hover {
-      color: var(--text);
-    }
-
-    .server-btn.active {
-      background: var(--accent);
-      color: #fff;
     }
 
     .status-dot {
@@ -954,11 +935,6 @@
       box-shadow: var(--shadow);
     }
 
-    .modal-card.compact {
-      max-width: 440px;
-      padding: 22px;
-    }
-
     .modal-header {
       display: flex;
       align-items: center;
@@ -1130,7 +1106,7 @@
         width: 100%;
       }
       .search-box {
-        flex: 1;
+        width: 100%;
       }
       .hero {
         padding: 22px;
@@ -1150,7 +1126,7 @@
   <header>
     <div class="header-inner">
       <div class="header-left">
-        <div class="brand" onclick="switchView('movie')">
+        <div class="brand" id="brandHomeBtn" onclick="goHome()" title="Go to Home">
           <svg
             class="brand-logo"
             viewBox="0 0 64 64"
@@ -1170,17 +1146,14 @@
                 <stop offset="100%" stop-color="#fde68a" />
               </linearGradient>
             </defs>
-            <!-- Top Ribbon Loop -->
             <path
               d="M44.5 16.5C41.2 12.1 34.8 10.9 28.6 14.3L18.4 19.9C13.1 22.8 11.1 29.4 14.1 34.7C16.1 38.2 19.7 40.3 23.4 40.8V33.6C21.8 33.1 20.5 32.1 19.9 30.8C18.6 28.4 19.5 25.4 22.1 24L31.4 18.9C33.9 17.5 36.8 18.2 38.1 20.3C39.2 22.1 38.7 24.5 36.9 25.7L34.7 27.1L38.7 33.1L41.4 31.4C46.8 27.9 48.2 21.4 44.5 16.5Z"
               fill="url(#spRibbonGrad)"
             />
-            <!-- Bottom Ribbon Loop -->
             <path
               d="M19.5 47.5C22.8 51.9 29.2 53.1 35.4 49.7L45.6 44.1C50.9 41.2 52.9 34.6 49.9 29.3C47.9 25.8 44.3 23.7 40.6 23.2V30.4C42.2 30.9 43.5 31.9 44.1 33.2C45.4 35.6 44.5 38.6 41.9 40L32.6 45.1C30.1 46.5 27.2 45.8 25.9 43.7C24.8 41.9 25.3 39.5 27.1 38.3L29.3 36.9L25.3 30.9L22.6 32.6C17.2 36.1 15.8 42.6 19.5 47.5Z"
               fill="url(#spRibbonGrad)"
             />
-            <!-- Center Play Triangle -->
             <path
               d="M26.5 22.2C26.5 21.1 27.7 20.4 28.7 21L43.4 30.8C44.2 31.4 44.2 32.6 43.4 33.2L28.7 43C27.7 43.6 26.5 42.9 26.5 41.8V22.2Z"
               fill="url(#spPlayGrad)"
@@ -1217,11 +1190,6 @@
             aria-label="Search movies or shows"
           />
         </div>
-
-        <button type="button" class="btn" onclick="openKeyModal()">
-          <span class="key-status-dot" id="keyStatusDot"></span>
-          <span id="keyBtnLabel">TMDB Key</span>
-        </button>
       </div>
     </div>
   </header>
@@ -1230,14 +1198,14 @@
     <!-- Local file:// warning -->
     <div class="banner banner-warn" id="fileOriginBanner" style="display: none;">
       <span>
-        <strong>Opened via <code>file://</code>:</strong> VixSrc requires an HTTP origin. Run <code>python -m http.server 8080</code> in this folder and visit <code>http://localhost:8080</code>.
+        <strong>Opened via <code>file://</code>:</strong> Some embed servers require an HTTP origin. Run <code>python -m http.server 8080</code> in this folder and visit <code>http://localhost:8080</code>.
       </span>
     </div>
 
     <!-- Demo mode banner -->
     <div class="banner banner-info" id="statusBanner">
       <span>
-        Running in <strong>Demo Mode</strong> with sample titles. Click <strong>TMDB Key</strong> or open <strong>Settings &amp; Debug</strong> to unlock the full catalog, genres, trailers, and cast details.
+        Running in <strong>Demo Mode</strong> with sample titles. Open <strong>Settings &amp; Debug</strong> to add a TMDB API key and unlock the full catalog, genres, trailers, and cast details.
       </span>
       <button type="button" class="btn btn-primary" onclick="switchView('settings')">Open Settings</button>
     </div>
@@ -1259,23 +1227,11 @@
             </button>
           </div>
 
-          <div class="server-switcher" role="group" aria-label="Streaming Server">
-            <button
-              type="button"
-              class="server-btn active"
-              data-server="vidfast"
-              onclick="switchServer('vidfast')"
-            >
-              <span class="status-dot"></span> VidFast
-            </button>
-            <button
-              type="button"
-              class="server-btn"
-              data-server="vixsrc"
-              onclick="switchServer('vixsrc')"
-            >
-              <span class="status-dot"></span> VixSrc
-            </button>
+          <div class="server-select-wrap">
+            <label for="serverSelect" class="server-select-label">
+              <span class="status-dot"></span> Server
+            </label>
+            <select id="serverSelect" class="clean-select" aria-label="Select Streaming Server"></select>
           </div>
 
           <button type="button" class="btn" id="cinemaModeBtn" onclick="toggleCinemaMode()" title="Cinema Mode (C)">
@@ -1305,7 +1261,7 @@
       <div class="player-footer">
         <p class="player-overview" id="playerOverview"></p>
         <div class="shortcut-hints">
-          <span><span class="kbd">S</span> Switch Server</span>
+          <span><span class="kbd">S</span> Cycle Server</span>
           <span><span class="kbd">C</span> Cinema Mode</span>
           <span><span class="kbd">N</span> Next Episode</span>
           <span><span class="kbd">Esc</span> Close</span>
@@ -1378,7 +1334,7 @@
     <section class="settings-view" id="settingsView" aria-label="Settings and Version Debug">
       <div class="section-header">
         <h2>Settings &amp; Version Debug</h2>
-        <button type="button" class="btn" onclick="switchView('movie')">← Back to Catalog</button>
+        <button type="button" class="btn" onclick="goHome()">← Back to Home</button>
       </div>
 
       <div class="settings-grid">
@@ -1406,10 +1362,7 @@
           </div>
 
           <label for="settingsServerSelect" style="font-size: 0.82rem; font-weight: 600;">Default Streaming Server</label>
-          <select id="settingsServerSelect" class="clean-select" style="max-width: 100%;" onchange="applySettingsServer(this.value)">
-            <option value="vidfast">VidFast (vidfast.vc)</option>
-            <option value="vixsrc">VixSrc (vixsrc.to)</option>
-          </select>
+          <select id="settingsServerSelect" class="clean-select" style="max-width: 100%;" onchange="applySettingsServer(this.value)"></select>
 
           <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px;">
             <button type="button" class="btn btn-primary" onclick="saveSettingsKey()">Save Key</button>
@@ -1453,31 +1406,6 @@
     </section>
   </main>
 
-  <!-- TMDB API Key Modal -->
-  <div class="modal-backdrop" id="keyModal" onclick="if(event.target === this) closeKeyModal()">
-    <div class="modal-card compact">
-      <div class="modal-header">
-        <strong>TMDB API Settings</strong>
-        <button type="button" class="btn btn-ghost" onclick="closeKeyModal()">✕</button>
-      </div>
-      <div class="modal-body">
-        <p style="font-size: 0.86rem; color: var(--muted);">
-          Paste your TMDB v3 API key below. It is saved locally in your browser's <code>localStorage</code>.
-        </p>
-        <input
-          type="password"
-          id="tmdbKeyInput"
-          class="field-input"
-          placeholder="Enter TMDB API key..."
-        />
-        <div style="display: flex; gap: 8px; justify-content: flex-end;">
-          <button type="button" class="btn btn-ghost" onclick="clearApiKey()">Remove Key</button>
-          <button type="button" class="btn btn-primary" onclick="saveApiKey()">Save &amp; Load</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <!-- Cast, Trailer & Details Modal -->
   <div class="modal-backdrop" id="detailsModal" onclick="if(event.target === this) closeDetailsModal()">
     <div class="modal-card">
@@ -1490,11 +1418,53 @@
   </div>
 
   <script>
-    const APP_VERSION = "1.2.1";
-    const APP_BUILD = "2026.12.07-svg";
+    const APP_VERSION = "1.3.1";
+    const APP_BUILD = "2026.12.08-home-brand";
     const TMDB_BASE = "https://api.themoviedb.org/3";
     const IMG_BASE = "https://image.tmdb.org/t/p/w500";
     const BACKDROP_BASE = "https://image.tmdb.org/t/p/w1280";
+
+    const SERVERS = [
+      {
+        id: "vidfast",
+        label: "VidFast (vidfast.vc)",
+        shortLabel: "VidFast",
+        movie: (id) => `https://vidfast.vc/movie/${id}`,
+        tv: (id, s, e) => `https://vidfast.vc/tv/${id}/${s}/${e}`
+      },
+      {
+        id: "vixsrc",
+        label: "VixSrc (vixsrc.to)",
+        shortLabel: "VixSrc",
+        movie: (id) => `https://vixsrc.to/movie/${id}`,
+        tv: (id, s, e) => `https://vixsrc.to/tv/${id}/${s}/${e}`
+      },
+      {
+        id: "vidcore",
+        label: "VidCore (vidcore.org)",
+        shortLabel: "VidCore",
+        movie: (id) => `https://vidcore.org/embed/movie/${id}`,
+        tv: (id, s, e) => `https://vidcore.org/embed/tv/${id}/${s}/${e}`
+      },
+      {
+        id: "vidnext",
+        label: "VidNext (vidnext.pro)",
+        shortLabel: "VidNext",
+        movie: (id) => `https://vidnext.pro/movie/${id}`,
+        tv: (id, s, e) => `https://vidnext.pro/tv/${id}/${s}/${e}`
+      },
+      {
+        id: "vidnest",
+        label: "VidNest (vidnest.fun)",
+        shortLabel: "VidNest",
+        movie: (id) => `https://vidnest.fun/movie/${id}`,
+        tv: (id, s, e) => `https://vidnest.fun/tv/${id}/${s}/${e}`
+      }
+    ];
+
+    function getServerConfig(serverId) {
+      return SERVERS.find((srv) => srv.id === serverId) || SERVERS[0];
+    }
 
     const SAMPLE_MOVIES = [
       {
@@ -1580,6 +1550,7 @@
       );
     }
 
+    const savedServer = localStorage.getItem("preferred_server");
     let state = {
       apiKey: localStorage.getItem("tmdb_api_key") || "",
       view: "movie",
@@ -1594,7 +1565,7 @@
       season: 1,
       episode: 1,
       seasonsCache: [],
-      server: localStorage.getItem("preferred_server") || "vidfast",
+      server: SERVERS.some((s) => s.id === savedServer) ? savedServer : "vidfast",
       watchlist: sanitizeWatchlist(JSON.parse(localStorage.getItem("streampulse_watchlist") || "[]")),
       history: JSON.parse(localStorage.getItem("streampulse_history") || "[]"),
       lastError: null
@@ -1603,10 +1574,6 @@
     const els = {
       fileOriginBanner: document.getElementById("fileOriginBanner"),
       statusBanner: document.getElementById("statusBanner"),
-      keyStatusDot: document.getElementById("keyStatusDot"),
-      keyBtnLabel: document.getElementById("keyBtnLabel"),
-      keyModal: document.getElementById("keyModal"),
-      tmdbKeyInput: document.getElementById("tmdbKeyInput"),
       detailsModal: document.getElementById("detailsModal"),
       detailsModalHeader: document.getElementById("detailsModalHeader"),
       detailsModalBody: document.getElementById("detailsModalBody"),
@@ -1648,6 +1615,7 @@
       tvSelectors: document.getElementById("tvSelectors"),
       seasonSelect: document.getElementById("seasonSelect"),
       episodeSelect: document.getElementById("episodeSelect"),
+      serverSelect: document.getElementById("serverSelect"),
       settingsKeyInput: document.getElementById("settingsKeyInput"),
       settingsKeyBadge: document.getElementById("settingsKeyBadge"),
       settingsServerSelect: document.getElementById("settingsServerSelect"),
@@ -1657,6 +1625,24 @@
       debugFeedback: document.getElementById("debugFeedback"),
       debugSnapshotBox: document.getElementById("debugSnapshotBox")
     };
+
+    function populateServerDropdowns() {
+      const playerOptions = SERVERS.map(
+        (srv) => `<option value="${srv.id}">${escapeHtml(srv.shortLabel)}</option>`
+      ).join("");
+      const settingsOptions = SERVERS.map(
+        (srv) => `<option value="${srv.id}">${escapeHtml(srv.label)}</option>`
+      ).join("");
+
+      els.serverSelect.innerHTML = playerOptions;
+      els.settingsServerSelect.innerHTML = settingsOptions;
+      syncServerDropdowns();
+    }
+
+    function syncServerDropdowns() {
+      els.serverSelect.value = state.server;
+      els.settingsServerSelect.value = state.server;
+    }
 
     window.addEventListener("error", (event) => {
       state.lastError = {
@@ -1678,27 +1664,13 @@
       if (state.view === "settings") refreshDebugSnapshot();
     });
 
-    function getStreamUrl(server, item, season = 1, episode = 1) {
+    function getStreamUrl(serverId, item, season = 1, episode = 1) {
+      const cfg = getServerConfig(serverId);
       const type = item.media_type || "movie";
       if (type === "tv") {
-        return server === "vixsrc"
-          ? `https://vixsrc.to/tv/${item.id}/${season}/${episode}`
-          : `https://vidfast.vc/tv/${item.id}/${season}/${episode}`;
+        return cfg.tv(item.id, season, episode);
       }
-      return server === "vixsrc"
-        ? `https://vixsrc.to/movie/${item.id}`
-        : `https://vidfast.vc/movie/${item.id}`;
-    }
-
-    /* Key Modal */
-    function openKeyModal() {
-      els.tmdbKeyInput.value = state.apiKey;
-      els.keyModal.classList.add("open");
-      els.tmdbKeyInput.focus();
-    }
-
-    function closeKeyModal() {
-      els.keyModal.classList.remove("open");
+      return cfg.movie(item.id);
     }
 
     async function applyApiKeyValue(newKey) {
@@ -1708,7 +1680,6 @@
       } else {
         localStorage.removeItem("tmdb_api_key");
       }
-      updateKeyIndicator();
       syncSettingsInputs();
       if (state.view !== "settings") {
         state.page = 1;
@@ -1718,22 +1689,11 @@
       refreshDebugSnapshot();
     }
 
-    async function saveApiKey() {
-      await applyApiKeyValue(els.tmdbKeyInput.value);
-      closeKeyModal();
-    }
-
-    async function clearApiKey() {
-      els.tmdbKeyInput.value = "";
-      await applyApiKeyValue("");
-      closeKeyModal();
-    }
-
     /* Settings & Debug Page */
     function syncSettingsInputs() {
       if (!els.settingsKeyInput) return;
       els.settingsKeyInput.value = state.apiKey;
-      els.settingsServerSelect.value = state.server;
+      syncServerDropdowns();
       els.settingsKeyBadge.textContent = state.apiKey ? "Configured" : "Not Set";
       els.settingsKeyBadge.style.color = state.apiKey ? "var(--success)" : "var(--muted)";
       els.appVersionPill.textContent = `v${APP_VERSION} (${APP_BUILD})`;
@@ -1761,14 +1721,15 @@
     }
 
     function applySettingsServer(serverName) {
-      state.server = serverName === "vixsrc" ? "vixsrc" : "vidfast";
+      const cfg = getServerConfig(serverName);
+      state.server = cfg.id;
       localStorage.setItem("preferred_server", state.server);
-      updateServerButtons();
+      syncServerDropdowns();
       if (state.currentItem) {
         updatePlayerMetaAndFrame();
       }
       els.settingsFeedback.className = "feedback-text ok";
-      els.settingsFeedback.textContent = `Default streaming server set to ${state.server === "vixsrc" ? "VixSrc" : "VidFast"}.`;
+      els.settingsFeedback.textContent = `Default streaming server set to ${cfg.label}.`;
       refreshDebugSnapshot();
     }
 
@@ -1844,6 +1805,7 @@
           selectedGenre: state.selectedGenre,
           hasQuery: Boolean(state.query.trim()),
           server: state.server,
+          availableServers: SERVERS.map((s) => s.id),
           tmdbKeyConfigured: Boolean(state.apiKey),
           tmdbKeyMasked: maskApiKey(state.apiKey),
           watchlistCount: state.watchlist.length,
@@ -1907,20 +1869,13 @@
       state.watchlist = [];
       state.history = [];
       state.lastError = null;
-      updateKeyIndicator();
-      updateServerButtons();
+      syncServerDropdowns();
       updateWatchlistUI();
       syncSettingsInputs();
       renderContinueWatching();
       refreshDebugSnapshot();
       els.debugFeedback.className = "feedback-text ok";
       els.debugFeedback.textContent = "Cleared StreamPulse localStorage keys.";
-    }
-
-    function updateKeyIndicator() {
-      const hasKey = Boolean(state.apiKey);
-      els.keyStatusDot.classList.toggle("connected", hasKey);
-      els.keyBtnLabel.textContent = hasKey ? "TMDB Connected" : "TMDB Key";
     }
 
     /* Watch History / Continue Watching */
@@ -1978,10 +1933,11 @@
         const thumb = item.poster_path
           ? `${IMG_BASE}${item.poster_path}`
           : "https://via.placeholder.com/100x150/161c2a/8f9bb3?text=No+Art";
+        const srvLabel = getServerConfig(item.server).shortLabel;
 
         const sub = item.media_type === "tv"
-          ? `Resume S${item.season} E${item.episode} • ${item.server === "vixsrc" ? "VixSrc" : "VidFast"}`
-          : `Movie • ${item.server === "vixsrc" ? "VixSrc" : "VidFast"}`;
+          ? `Resume S${item.season} E${item.episode} • ${srvLabel}`
+          : `Movie • ${srvLabel}`;
 
         card.innerHTML = `
           <img class="continue-thumb" src="${thumb}" alt="${escapeHtml(item.title)}" />
@@ -1999,8 +1955,9 @@
             return;
           }
           if (item.server) {
-            state.server = item.server;
-            localStorage.setItem("preferred_server", item.server);
+            state.server = getServerConfig(item.server).id;
+            localStorage.setItem("preferred_server", state.server);
+            syncServerDropdowns();
           }
           selectItem(item, item.season || 1, item.episode || 1);
         });
@@ -2278,6 +2235,17 @@
     }
 
     /* Navigation & Catalog */
+    async function goHome() {
+      closePlayer();
+      state.query = "";
+      state.selectedGenre = null;
+      state.sort = "popular";
+      els.searchInput.value = "";
+      els.sortSelect.value = "popular";
+      await switchView("movie");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
     async function switchView(view) {
       state.view = view;
       state.page = 1;
@@ -2393,7 +2361,7 @@
       const title = item.title || item.name || "Untitled";
       els.playerTitle.textContent = title;
       els.playerOverview.textContent = item.overview || "No overview available.";
-      updateServerButtons();
+      syncServerDropdowns();
       updateWatchlistUI();
 
       if (type === "tv") {
@@ -2517,14 +2485,15 @@
     function updatePlayerMetaAndFrame() {
       if (!state.currentItem) return;
       const item = state.currentItem;
+      const srvLabel = getServerConfig(state.server).shortLabel;
       const dateStr = item.release_date || item.first_air_date || "";
       const year = dateStr ? dateStr.slice(0, 4) : "N/A";
       const rating = item.vote_average ? `★ ${item.vote_average.toFixed(1)}` : "";
 
       if (item.media_type === "tv") {
-        els.playerMeta.textContent = `TV Series • S${state.season} E${state.episode} • ${year} ${rating ? "• " + rating : ""}`;
+        els.playerMeta.textContent = `TV Series • S${state.season} E${state.episode} • ${srvLabel} • ${year} ${rating ? "• " + rating : ""}`;
       } else {
-        els.playerMeta.textContent = `Movie • ${year} ${rating ? "• " + rating : ""}`;
+        els.playerMeta.textContent = `Movie • ${srvLabel} • ${year} ${rating ? "• " + rating : ""}`;
       }
 
       els.streamIframe.referrerPolicy = "origin";
@@ -2533,17 +2502,17 @@
     }
 
     function switchServer(serverName) {
-      state.server = serverName;
-      localStorage.setItem("preferred_server", serverName);
-      updateServerButtons();
+      state.server = getServerConfig(serverName).id;
+      localStorage.setItem("preferred_server", state.server);
+      syncServerDropdowns();
       syncSettingsInputs();
       updatePlayerMetaAndFrame();
     }
 
-    function updateServerButtons() {
-      document.querySelectorAll(".server-btn").forEach((btn) => {
-        btn.classList.toggle("active", btn.dataset.server === state.server);
-      });
+    function cycleServer() {
+      const idx = SERVERS.findIndex((s) => s.id === state.server);
+      const nextIdx = idx >= 0 ? (idx + 1) % SERVERS.length : 0;
+      switchServer(SERVERS[nextIdx].id);
     }
 
     function toggleCinemaMode() {
@@ -2709,6 +2678,10 @@
     }
 
     /* Event Listeners */
+    els.serverSelect.addEventListener("change", (e) => {
+      switchServer(e.target.value);
+    });
+
     els.seasonSelect.addEventListener("change", async (e) => {
       state.season = Number(e.target.value) || 1;
       await populateEpisodesForSeason(state.season, 1);
@@ -2768,8 +2741,6 @@
       if (e.key === "Escape") {
         if (els.detailsModal.classList.contains("open")) {
           closeDetailsModal();
-        } else if (els.keyModal.classList.contains("open")) {
-          closeKeyModal();
         } else if (document.body.classList.contains("cinema-mode")) {
           toggleCinemaMode();
         } else if (els.playerSection.classList.contains("active")) {
@@ -2777,7 +2748,7 @@
         }
       } else if (els.playerSection.classList.contains("active")) {
         if (e.key.toLowerCase() === "s") {
-          switchServer(state.server === "vidfast" ? "vixsrc" : "vidfast");
+          cycleServer();
         } else if (e.key.toLowerCase() === "c") {
           toggleCinemaMode();
         } else if (e.key.toLowerCase() === "n") {
@@ -2790,8 +2761,7 @@
     if (window.location.protocol === "file:") {
       els.fileOriginBanner.style.display = "flex";
     }
-    updateKeyIndicator();
-    updateServerButtons();
+    populateServerDropdowns();
     updateWatchlistUI();
     syncSettingsInputs();
     renderContinueWatching();
