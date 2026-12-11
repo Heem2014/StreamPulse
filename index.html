@@ -1884,6 +1884,139 @@
         font-size: 0.8rem;
       }
     }
+
+    /* ==========================================================================
+       11. v1.6.0 Motion Choreography, Ambient Breathing & Micro-Animations
+       ========================================================================== */
+    @keyframes ambientPulse {
+      0%, 100% {
+        opacity: 0.25;
+        transform: scale(1);
+      }
+      50% {
+        opacity: 0.36;
+        transform: scale(1.02);
+      }
+    }
+
+    @keyframes heroKenBurns {
+      0% {
+        transform: scale(1.02) translate3d(0, 0, 0);
+      }
+      50% {
+        transform: scale(1.065) translate3d(-0.8%, -0.6%, 0);
+      }
+      100% {
+        transform: scale(1.02) translate3d(0, 0, 0);
+      }
+    }
+
+    @keyframes statusBeacon {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 0 8px var(--success);
+      }
+      50% {
+        transform: scale(1.28);
+        box-shadow: 0 0 14px var(--success);
+      }
+    }
+
+    @keyframes heroProgressFill {
+      from {
+        transform: scaleX(0);
+      }
+      to {
+        transform: scaleX(1);
+      }
+    }
+
+    @keyframes modalPopIn {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.975);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes popBounce {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.24); }
+      100% { transform: scale(1); }
+    }
+
+    .hero-ambient-glow {
+      animation: ambientPulse 6.5s ease-in-out infinite;
+    }
+
+    .player-ambient-glow {
+      animation: ambientPulse 7s ease-in-out infinite;
+    }
+
+    .hero-bg {
+      animation: heroKenBurns 18s ease-in-out infinite;
+      will-change: transform, opacity;
+    }
+
+    .status-dot {
+      animation: statusBeacon 2.4s ease-in-out infinite;
+    }
+
+    .hero-dot.active {
+      position: relative;
+      overflow: hidden;
+      background: rgba(var(--accent2-rgb), 0.28);
+    }
+
+    .hero-dot.active::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: var(--accent-2);
+      transform-origin: left center;
+      animation: heroProgressFill 7.5s linear both;
+    }
+
+    .hero-carousel-controls:hover .hero-dot.active::after {
+      animation-play-state: paused;
+    }
+
+    .modal-backdrop.open .modal-card {
+      animation: modalPopIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .bookmark-btn.pop-anim,
+    .badge-count.pop-anim {
+      animation: popBounce 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .genre-chip,
+    .theme-swatch-btn,
+    .seg-btn,
+    .continue-card,
+    .top10-item,
+    .ep-card {
+      will-change: transform;
+    }
+
+    .genre-chip:active,
+    .theme-swatch-btn:active,
+    .seg-btn:active {
+      transform: scale(0.96);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -2270,8 +2403,8 @@
     /* ==========================================================================
        1. Constants, Themes & Server Registry
        ========================================================================== */
-    const APP_VERSION = "1.5.0";
-    const APP_BUILD = "2026.12.11-cinematic-ui";
+    const APP_VERSION = "1.6.0";
+    const APP_BUILD = "2026.12.11-motion-v1.6";
     const TMDB_BASE = "https://api.themoviedb.org/3";
     const IMG_BASE = "https://image.tmdb.org/t/p/w500";
     const STILL_BASE = "https://image.tmdb.org/t/p/w300";
@@ -3933,6 +4066,42 @@
     renderContinueWatching();
     requestAnimationFrame(updateNavIndicator);
     loadGenres().then(loadCatalog);
+
+    /* ==========================================================================
+       9. v1.6.0 Animation Triggers & Slide Progress Reset
+       ========================================================================== */
+    function pulseElement(el) {
+      if (!el) return;
+      el.classList.remove("pop-anim");
+      void el.offsetWidth;
+      el.classList.add("pop-anim");
+      setTimeout(() => el.classList.remove("pop-anim"), 360);
+    }
+
+    const _origUpdateWatchlistUI = updateWatchlistUI;
+    updateWatchlistUI = function() {
+      const prevCount = Number(els.watchlistCount?.textContent || 0);
+      _origUpdateWatchlistUI();
+      const nextCount = Number(els.watchlistCount?.textContent || 0);
+      if (prevCount !== nextCount) {
+        pulseElement(els.watchlistCount);
+      }
+      if (state.currentItem) {
+        pulseElement(els.playerWatchlistBtn);
+      }
+    };
+
+    const _origRenderHeroDots = renderHeroDots;
+    renderHeroDots = function() {
+      _origRenderHeroDots();
+      const activeDot = els.heroDots?.querySelector(".hero-dot.active");
+      if (activeDot) {
+        activeDot.style.animation = "none";
+        void activeDot.offsetWidth;
+        activeDot.style.animation = "";
+      }
+    };
+
   </script>
 </body>
 </html>
